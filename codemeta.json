@@ -36,6 +36,18 @@
   "softwareSuggestions": [
     {
       "@type": "SoftwareApplication",
+      "identifier": "rmarkdown",
+      "name": "rmarkdown",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=rmarkdown"
+    },
+    {
+      "@type": "SoftwareApplication",
       "identifier": "testthat",
       "name": "testthat",
       "version": ">= 3.0.0",
@@ -74,7 +86,7 @@
     },
     "SystemRequirements": null
   },
-  "fileSize": "2407.678KB",
+  "fileSize": "7293.139KB",
   "releaseNotes": "https://github.com/ggsegverse/ggseg.schematics/blob/main/NEWS.md",
   "readme": "https://github.com/ggsegverse/ggseg.schematics/blob/main/README.md",
   "contIntegration": "https://github.com/ggsegverse/ggseg.schematics/actions/workflows/R-CMD-check.yaml",
