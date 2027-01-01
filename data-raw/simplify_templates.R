@@ -1,17 +1,21 @@
-# DO NOT RUN THIS ON THE SHIPPED TEMPLATES. It thins every path on its own,
-# and neighbouring structures share their border vertex for vertex, so the
-# two sides of a shared edge are thinned differently and no longer meet.
-# Measured against ggseg.extra's check_schematic_templates(): the templates
-# go from 0 geometry problems to 141 overlaps, up to 6 mm2. The drawings are
-# schematic, but "coloured parts must not overlap" is a contract the
-# templates are checked against, and this breaks it everywhere.
+# Thins the backdrops only, and that restriction is the whole point.
 #
-# Thinning them is still worth having -- it is an eighth of the bytes with no
-# visible change of shape -- but it has to simplify each shared edge once and
-# give both sides the same result, rather than each ring independently.
+# Neighbouring structures share their border vertex for vertex. Thinning each
+# path on its own thins the two sides of a shared edge differently, so they
+# stop meeting: thinning everything took the templates from 0 geometry
+# problems to 141 overlaps of up to 6 mm2, measured with ggseg.extra's
+# check_schematic_templates().
 #
-# data-raw/make_preview.R thins the same way and is fine: its output is a
-# picture, with no geometry contract to keep.
+# Measured over the shipped set, the sharing is entirely between structures:
+#
+#   backdrop <-> structure      0 shared vertices
+#   structure <-> structure     13411 shared vertices
+#
+# So the backdrops can be thinned on their own with no shared edge to break,
+# and they are where the bytes are -- 52 paths holding 66.8% of them, against
+# 30.7% in the 227 structure outlines. Thinning structures too needs a pass
+# that simplifies each shared edge once and gives both sides the same result;
+# until that exists, they are left byte-identical.
 #
 # Thin the template outlines
 #
@@ -108,6 +112,11 @@ simplify_path <- function(d) {
   )
 }
 
+roles <- read.csv(
+  file.path("inst", "templates", "regions.csv"),
+  colClasses = "character"
+)
+
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 files <- list.files(SRC, pattern = "[.]svg$", full.names = TRUE)
 # Measured before the loop: when REPLACE is TRUE the loop overwrites these,
@@ -118,11 +127,16 @@ log <- list()
 for (f in files) {
   svg <- read_xml(f)
   ns <- xml_ns_rename(xml_ns(svg), d1 = "svg")
+  drawing <- sub("[.]svg$", "", basename(f))
+  backdrops <- roles$id[roles$drawing == drawing & roles$role == "backdrop"]
   for (p in xml_find_all(svg, "//svg:path", ns)) {
+    if (!xml_attr(p, "id") %in% backdrops) {
+      next
+    }
     r <- simplify_path(xml_attr(p, "d"))
     xml_set_attr(p, "d", r$d)
     log[[length(log) + 1]] <- data.frame(
-      drawing = sub("[.]svg$", "", basename(f)),
+      drawing = drawing,
       id = xml_attr(p, "id"),
       mm2 = r$area[1] / 100,
       tol_mm = r$tol / 10,
@@ -156,4 +170,6 @@ cat(sprintf(
   big$id[which.max(abs(big$area_pct))],
   OUT
 ))
-saveRDS(log, file.path(OUT, "simplify_log.rds"))
+if (!REPLACE) {
+  saveRDS(log, file.path(OUT, "simplify_log.rds"))
+}
