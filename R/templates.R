@@ -32,7 +32,7 @@ schematic_template <- function(drawing) {
   ) {
     stop(
       "`drawing` must be one of: ",
-      paste(drawings, collapse = ", "),
+      toString(drawings),
       call. = FALSE
     )
   }

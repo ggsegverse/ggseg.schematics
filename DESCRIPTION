@@ -23,6 +23,7 @@ Depends:
 Imports:
     utils
 Suggests:
+    rmarkdown,
     testthat (>= 3.0.0),
     xml2
 URL: https://ggsegverse.github.io/ggseg.schematics/, https://github.com/ggsegverse/ggseg.schematics
