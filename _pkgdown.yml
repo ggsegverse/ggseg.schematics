@@ -1,0 +1,16 @@
+url: https://ggsegverse.github.io/ggseg.schematics/
+
+template:
+  package: ggseg.docs
+
+navbar:
+  components:
+    github:
+      icon: fa-github
+      href: https://github.com/ggsegverse/ggseg.schematics
+      aria-label: GitHub
+
+reference:
+  - title: Templates
+    contents:
+      - schematic_template
