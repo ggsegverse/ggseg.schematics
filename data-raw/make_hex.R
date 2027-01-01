@@ -30,8 +30,18 @@ WORD_SIZE <- 70.1
 # one per structure, paired sides sharing a colour the way an atlas palette
 # does.
 FAMILY <- c(
-  "#4b826a", "#7397ae", "#8369a6", "#a96c6d", "#59997b", "#608093",
-  "#7c649e", "#c2999a", "#67a286", "#67889c", "#b7a8cb", "#94c0ac",
+  "#4b826a",
+  "#7397ae",
+  "#8369a6",
+  "#a96c6d",
+  "#59997b",
+  "#608093",
+  "#7c649e",
+  "#c2999a",
+  "#67a286",
+  "#67889c",
+  "#b7a8cb",
+  "#94c0ac",
   "#979cc2"
 )
 CONTEXT_FILL <- "#37474d" # a shade up from the ground, so it reads as backdrop
@@ -47,12 +57,19 @@ CONTEXT_FILL <- "#37474d" # a shade up from the ground, so it reads as backdrop
 # cortex became scratches around the rim.
 drawing <- "white-matter_axial_z10"
 src <- system.file(
-  "templates", "with-context", "filled", paste0(drawing, ".svg"),
+  "templates",
+  "with-context",
+  "filled",
+  paste0(drawing, ".svg"),
   package = "ggseg.schematics"
 )
 if (!nzchar(src)) {
   src <- file.path(
-    "inst", "templates", "with-context", "filled", paste0(drawing, ".svg")
+    "inst",
+    "templates",
+    "with-context",
+    "filled",
+    paste0(drawing, ".svg")
   )
 }
 stopifnot(file.exists(src))
@@ -89,9 +106,16 @@ inside_hex <- function(x, y) {
 query_box <- function(file, id) {
   out <- system2(
     "inkscape",
-    c(paste0("--query-id=", id), "--query-x", "--query-y",
-      "--query-width", "--query-height", shQuote(file)),
-    stdout = TRUE, stderr = FALSE
+    c(
+      paste0("--query-id=", id),
+      "--query-x",
+      "--query-y",
+      "--query-width",
+      "--query-height",
+      shQuote(file)
+    ),
+    stdout = TRUE,
+    stderr = FALSE
   )
   as.numeric(out)
 }
@@ -159,12 +183,18 @@ parts <- vapply(
       CONTEXT_FILL
     } else {
       # Left and right of one structure take the same colour.
-      FAMILY[[(match(structure_name, sort(unique(structure_names))) - 1L) %%
-        length(FAMILY) + 1L]]
+      FAMILY[[
+        (match(structure_name, sort(unique(structure_names))) - 1L) %%
+          length(FAMILY) +
+          1L
+      ]]
     }
     sprintf(
       '<path d="%s" fill="%s" fill-rule="evenodd" stroke="%s" stroke-width="%s" stroke-linejoin="round"></path>',
-      xml_attr(p, "d"), fill, LINE, 6
+      xml_attr(p, "d"),
+      fill,
+      LINE,
+      6
     )
   },
   character(1)
@@ -184,10 +214,19 @@ out <- sprintf(
 <text x="485.0" y="%s" text-anchor="middle" font-family="Nelphim" font-size="%s" fill="%s">ggseg.schematics</text>
 </svg>
 ',
-  HEX, HEX, GROUND,
-  format(tx, digits = 8), format(ty, digits = 8), format(scale, digits = 8),
+  HEX,
+  HEX,
+  GROUND,
+  format(tx, digits = 8),
+  format(ty, digits = 8),
+  format(scale, digits = 8),
   paste(parts, collapse = "\n"),
-  INSET, LINE, INSET_W, WORD_Y, WORD_SIZE, WORD
+  INSET,
+  LINE,
+  INSET_W,
+  WORD_Y,
+  WORD_SIZE,
+  WORD
 )
 
 dir.create("man/figures", recursive = TRUE, showWarnings = FALSE)
@@ -199,13 +238,19 @@ writeLines(out, "man/figures/logo.svg")
 # because the wordmark is the one element that must survive.
 png <- "man/figures/logo.png"
 if (nzchar(Sys.which("inkscape"))) {
-  system2("inkscape", c(
-    "man/figures/logo.svg", "--export-type=png",
-    paste0("--export-filename=", png), "--export-width=1030"
-  ))
+  system2(
+    "inkscape",
+    c(
+      "man/figures/logo.svg",
+      "--export-type=png",
+      paste0("--export-filename=", png),
+      "--export-width=1030"
+    )
+  )
 } else {
   magick::image_write(
-    magick::image_read_svg("man/figures/logo.svg", width = 1030), png
+    magick::image_read_svg("man/figures/logo.svg", width = 1030),
+    png
   )
 }
 

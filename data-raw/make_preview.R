@@ -52,7 +52,9 @@ dp <- function(xy, tol) {
     todo[[length(todo)]] <- NULL
     i <- seg[1]
     j <- seg[2]
-    if (j - i < 2) next
+    if (j - i < 2) {
+      next
+    }
     p <- xy[i, ]
     d <- xy[j, ] - p
     len <- sqrt(sum(d^2))
@@ -83,14 +85,18 @@ subpaths <- function(d) {
 }
 
 thin <- function(d, tol) {
-  out <- vapply(subpaths(d), function(s) {
-    n <- as.numeric(regmatches(s, gregexpr("-?[0-9.]+", s))[[1]])
-    if (length(n) < 6) {
-      return("")
-    }
-    xy <- dp(matrix(n, ncol = 2, byrow = TRUE), tol)
-    paste0("M", paste(sprintf("%.1f", t(xy)), collapse = " "), "Z")
-  }, character(1))
+  out <- vapply(
+    subpaths(d),
+    function(s) {
+      n <- as.numeric(regmatches(s, gregexpr("-?[0-9.]+", s))[[1]])
+      if (length(n) < 6) {
+        return("")
+      }
+      xy <- dp(matrix(n, ncol = 2, byrow = TRUE), tol)
+      paste0("M", paste(sprintf("%.1f", t(xy)), collapse = " "), "Z")
+    },
+    character(1)
+  )
   paste(out[nzchar(out)], collapse = "")
 }
 
@@ -114,17 +120,32 @@ cell_for <- function(drawing, i) {
   nodes <- xml_find_all(svg, "//svg:path", ns)
   ids <- vapply(nodes, function(p) xml_attr(p, "id"), character(1))
   ds <- lapply(nodes, function(p) thin(xml_attr(p, "d"), TOL))
-  fills <- vapply(nodes, function(p) xml_attr(p, "fill") %||% "#cdcdcd", character(1))
+  fills <- vapply(
+    nodes,
+    function(p) xml_attr(p, "fill") %||% "#cdcdcd",
+    character(1)
+  )
   rules <- vapply(
-    nodes, function(p) xml_attr(p, "fill-rule") %||% "nonzero", character(1)
+    nodes,
+    function(p) xml_attr(p, "fill-rule") %||% "nonzero",
+    character(1)
   )
 
-  body <- paste(vapply(seq_along(ds), function(k) {
-    sprintf(
-      '<path d="%s" fill="%s" fill-rule="%s"/>',
-      ds[[k]], fills[k], rules[k]
-    )
-  }, character(1)), collapse = "")
+  body <- paste(
+    vapply(
+      seq_along(ds),
+      function(k) {
+        sprintf(
+          '<path d="%s" fill="%s" fill-rule="%s"/>',
+          ds[[k]],
+          fills[k],
+          rules[k]
+        )
+      },
+      character(1)
+    ),
+    collapse = ""
+  )
 
   struct <- !startsWith(ids, "context_")
   stopifnot(any(struct))
@@ -164,32 +185,61 @@ cell_for <- function(drawing, i) {
     ),
     fmt((i - 1) %% COLS * (2 * PANEL + GAP)),
     fmt(((i - 1) %/% COLS) * (PANEL + TITLE_H + GAP)),
-    fmt(PANEL), fmt(TITLE_H - 10), esc(drawing),
+    fmt(PANEL),
+    fmt(TITLE_H - 10),
+    esc(drawing),
     fmt(TITLE_H),
-    cid("a"), fmt(whole$tx), fmt(whole$ty), fmt(whole$s), body,
-    fmt(whole$tx + zx0 * whole$s), fmt(whole$ty + zy0 * whole$s),
-    fmt((zx1 - zx0) * whole$s), fmt((zy1 - zy0) * whole$s), BOX,
-    cid("b"), fmt(zoom$tx + PANEL + GAP), fmt(zoom$ty), fmt(zoom$s), body
+    cid("a"),
+    fmt(whole$tx),
+    fmt(whole$ty),
+    fmt(whole$s),
+    body,
+    fmt(whole$tx + zx0 * whole$s),
+    fmt(whole$ty + zy0 * whole$s),
+    fmt((zx1 - zx0) * whole$s),
+    fmt((zy1 - zy0) * whole$s),
+    BOX,
+    cid("b"),
+    fmt(zoom$tx + PANEL + GAP),
+    fmt(zoom$ty),
+    fmt(zoom$s),
+    body
   )
 }
 
 fmt <- function(x) formatC(x, format = "f", digits = 1)
 
-clips <- paste(vapply(seq_along(drawings), function(i) {
-  sprintf(
-    paste0(
-      '<clipPath id="c%da"><rect x="0" y="0" width="%s" height="%s"/></clipPath>',
-      '<clipPath id="c%db"><rect x="%s" y="0" width="%s" height="%s"/></clipPath>'
-    ),
-    i, fmt(PANEL), fmt(PANEL),
-    i, fmt(PANEL + GAP), fmt(PANEL), fmt(PANEL)
-  )
-}, character(1)), collapse = "")
+clips <- paste(
+  vapply(
+    seq_along(drawings),
+    function(i) {
+      sprintf(
+        paste0(
+          '<clipPath id="c%da"><rect x="0" y="0" width="%s" height="%s"/></clipPath>',
+          '<clipPath id="c%db"><rect x="%s" y="0" width="%s" height="%s"/></clipPath>'
+        ),
+        i,
+        fmt(PANEL),
+        fmt(PANEL),
+        i,
+        fmt(PANEL + GAP),
+        fmt(PANEL),
+        fmt(PANEL)
+      )
+    },
+    character(1)
+  ),
+  collapse = ""
+)
 
-cells <- vapply(seq_along(drawings), function(i) {
-  message("  ", drawings[i])
-  cell_for(drawings[i], i)
-}, character(1))
+cells <- vapply(
+  seq_along(drawings),
+  function(i) {
+    message("  ", drawings[i])
+    cell_for(drawings[i], i)
+  },
+  character(1)
+)
 
 rows <- ceiling(length(drawings) / COLS)
 W <- COLS * (2 * PANEL + GAP) - GAP
@@ -203,12 +253,21 @@ out <- sprintf(
     '<rect width="100%%" height="100%%" fill="#ffffff"/>',
     "<defs>%s</defs>%s</svg>\n"
   ),
-  fmt(W), fmt(H), fmt(W), fmt(H), INK, clips, paste(cells, collapse = "")
+  fmt(W),
+  fmt(H),
+  fmt(W),
+  fmt(H),
+  INK,
+  clips,
+  paste(cells, collapse = "")
 )
 
 dir.create("man/figures", recursive = TRUE, showWarnings = FALSE)
 writeLines(out, "man/figures/templates.svg")
 cat(sprintf(
   "wrote man/figures/templates.svg: %d drawings, %.0fx%.0f, %.2f MB\n",
-  length(drawings), W, H, file.size("man/figures/templates.svg") / 1e6
+  length(drawings),
+  W,
+  H,
+  file.size("man/figures/templates.svg") / 1e6
 ))

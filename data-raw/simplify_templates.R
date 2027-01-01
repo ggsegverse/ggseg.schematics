@@ -1,3 +1,18 @@
+# DO NOT RUN THIS ON THE SHIPPED TEMPLATES. It thins every path on its own,
+# and neighbouring structures share their border vertex for vertex, so the
+# two sides of a shared edge are thinned differently and no longer meet.
+# Measured against ggseg.extra's check_schematic_templates(): the templates
+# go from 0 geometry problems to 141 overlaps, up to 6 mm2. The drawings are
+# schematic, but "coloured parts must not overlap" is a contract the
+# templates are checked against, and this breaks it everywhere.
+#
+# Thinning them is still worth having -- it is an eighth of the bytes with no
+# visible change of shape -- but it has to simplify each shared edge once and
+# give both sides the same result, rather than each ring independently.
+#
+# data-raw/make_preview.R thins the same way and is fine: its output is a
+# picture, with no geometry contract to keep.
+#
 # Thin the template outlines
 #
 # Run with: source("data-raw/simplify_templates.R")
@@ -42,7 +57,8 @@ source("data-raw/dp.R")
 shoelace <- function(xy) {
   abs(sum(
     xy[, 1] * c(xy[-1, 2], xy[1, 2]) - c(xy[-1, 1], xy[1, 1]) * xy[, 2]
-  )) / 2
+  )) /
+    2
 }
 
 simplify_path <- function(d) {
@@ -72,9 +88,16 @@ simplify_path <- function(d) {
     out
   })
   list(
-    d = paste(vapply(kept, function(xy) {
-      paste0("M", paste(sprintf("%.1f", t(xy)), collapse = " "), "Z")
-    }, character(1)), collapse = ""),
+    d = paste(
+      vapply(
+        kept,
+        function(xy) {
+          paste0("M", paste(sprintf("%.1f", t(xy)), collapse = " "), "Z")
+        },
+        character(1)
+      ),
+      collapse = ""
+    ),
     before = sum(vapply(rings, nrow, numeric(1))),
     after = sum(vapply(kept, nrow, numeric(1))),
     area = c(
@@ -116,14 +139,21 @@ after <- sum(file.size(list.files(OUT, pattern = "[.]svg$", full.names = TRUE)))
 
 cat(sprintf(
   "%d templates, %d shapes\n  bytes   %.2f MB -> %.2f MB (%.0f%%)\n  vertices %d -> %d (%.0f%%)\n",
-  length(files), nrow(log), before / 1e6, after / 1e6, 100 * after / before,
-  sum(log$verts_before), sum(log$verts_after),
+  length(files),
+  nrow(log),
+  before / 1e6,
+  after / 1e6,
+  100 * after / before,
+  sum(log$verts_before),
+  sum(log$verts_after),
   100 * sum(log$verts_after) / sum(log$verts_before)
 ))
 big <- log[log$mm2 > 1, ]
 cat(sprintf(
   "  area     median %+.2f%%, worst %+.2f%% (%s)\n  written to %s\n",
-  median(big$area_pct), big$area_pct[which.max(abs(big$area_pct))],
-  big$id[which.max(abs(big$area_pct))], OUT
+  median(big$area_pct),
+  big$area_pct[which.max(abs(big$area_pct))],
+  big$id[which.max(abs(big$area_pct))],
+  OUT
 ))
 saveRDS(log, file.path(OUT, "simplify_log.rds"))

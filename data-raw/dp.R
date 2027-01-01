@@ -11,7 +11,9 @@ dp <- function(xy, tol) {
     todo[[length(todo)]] <- NULL
     i <- seg[1]
     j <- seg[2]
-    if (j - i < 2) next
+    if (j - i < 2) {
+      next
+    }
     p <- xy[i, ]
     d <- xy[j, ] - p
     len <- sqrt(sum(d^2))

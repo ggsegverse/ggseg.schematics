@@ -9,10 +9,6 @@
 # outlines that subregions are fitted into. Drawings that show one side were
 # drawn and checked against the right hemisphere, so their paired structures
 # become "right"; unpaired ones become "midline".
-#
-# This writes the templates at the drawings' full vertex count. Always run
-# data-raw/simplify_templates.R afterwards: it thins them in place, to about
-# an eighth of the bytes, and skipping it silently ships the unthinned set.
 library(xml2)
 
 templates <- here::here("inst", "templates")
