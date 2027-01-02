@@ -1,8 +1,9 @@
 pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
-articles: {}
-last_built: 2027-01-02T19:25Z
+articles:
+  ggseg.schematics: ggseg.schematics.html
+last_built: 2027-01-02T20:06Z
 urls:
   reference: https://ggsegverse.github.io/ggseg.schematics/reference
   article: https://ggsegverse.github.io/ggseg.schematics/articles

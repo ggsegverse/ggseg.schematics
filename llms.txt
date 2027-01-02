@@ -144,3 +144,9 @@ By contributing to this project, you agree to abide by its terms.
   [`schematic_drawings()`](https://ggsegverse.github.io/ggseg.schematics/reference/schematic_template.md)
   : Schematic template drawings
 
+# Articles
+
+### All vignettes
+
+- [Schematic
+  templates](https://ggsegverse.github.io/ggseg.schematics/articles/ggseg.schematics.md):
