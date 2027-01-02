@@ -36,6 +36,18 @@
   "softwareSuggestions": [
     {
       "@type": "SoftwareApplication",
+      "identifier": "knitr",
+      "name": "knitr",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=knitr"
+    },
+    {
+      "@type": "SoftwareApplication",
       "identifier": "rmarkdown",
       "name": "rmarkdown",
       "provider": {
@@ -86,7 +98,7 @@
     },
     "SystemRequirements": null
   },
-  "fileSize": "7293.139KB",
+  "fileSize": "1900.474KB",
   "releaseNotes": "https://github.com/ggsegverse/ggseg.schematics/blob/main/NEWS.md",
   "readme": "https://github.com/ggsegverse/ggseg.schematics/blob/main/README.md",
   "contIntegration": "https://github.com/ggsegverse/ggseg.schematics/actions/workflows/R-CMD-check.yaml",
