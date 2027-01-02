@@ -13,6 +13,10 @@
 # source values rather than whatever survives quantisation. It also needs no
 # renderer, so the README workflow can run this on a stock runner.
 #
+# Each drawing appears twice in a cell, whole and enlarged. Its paths are
+# written once into <defs> and pointed at twice, which halves the file: the
+# rendered picture is identical to the pixel.
+#
 # The context outlines carry far more detail than a panel this size can show
 # -- they are 69% of the bytes in the templates -- so every path is thinned
 # with Douglas-Peucker first. At the tolerance used, which is under a fifth
@@ -173,14 +177,15 @@ cell_for <- function(drawing, i) {
   zoom <- place(zx0, zy0, zx1, zy1)
 
   cid <- function(side) sprintf("c%d%s", i, side)
-  sprintf(
+  did <- sprintf("d%d", i)
+  cell <- sprintf(
     paste0(
       '<g transform="translate(%s,%s)">',
       '<text x="%s" y="%s" text-anchor="middle" class="t">%s</text>',
       '<g transform="translate(0,%s)">',
-      '<g clip-path="url(#%s)"><g transform="translate(%s,%s) scale(%s)">%s</g></g>',
+      '<g clip-path="url(#%s)"><g transform="translate(%s,%s) scale(%s)"><use href="#%s" xlink:href="#%s"/></g></g>',
       '<rect x="%s" y="%s" width="%s" height="%s" fill="none" stroke="%s" stroke-width="2"/>',
-      '<g clip-path="url(#%s)"><g transform="translate(%s,%s) scale(%s)">%s</g></g>',
+      '<g clip-path="url(#%s)"><g transform="translate(%s,%s) scale(%s)"><use href="#%s" xlink:href="#%s"/></g></g>',
       "</g></g>"
     ),
     fmt((i - 1) %% COLS * (2 * PANEL + GAP)),
@@ -193,7 +198,8 @@ cell_for <- function(drawing, i) {
     fmt(whole$tx),
     fmt(whole$ty),
     fmt(whole$s),
-    body,
+    did,
+    did,
     fmt(whole$tx + zx0 * whole$s),
     fmt(whole$ty + zy0 * whole$s),
     fmt((zx1 - zx0) * whole$s),
@@ -203,8 +209,10 @@ cell_for <- function(drawing, i) {
     fmt(zoom$tx + PANEL + GAP),
     fmt(zoom$ty),
     fmt(zoom$s),
-    body
+    did,
+    did
   )
+  list(def = sprintf('<g id="%s">%s</g>', did, body), cell = cell)
 }
 
 fmt <- function(x) formatC(x, format = "f", digits = 1)
@@ -232,14 +240,12 @@ clips <- paste(
   collapse = ""
 )
 
-cells <- vapply(
-  seq_along(drawings),
-  function(i) {
-    message("  ", drawings[i])
-    cell_for(drawings[i], i)
-  },
-  character(1)
-)
+built <- lapply(seq_along(drawings), function(i) {
+  message("  ", drawings[i])
+  cell_for(drawings[i], i)
+})
+cells <- vapply(built, function(x) x$cell, character(1))
+defs <- vapply(built, function(x) x$def, character(1))
 
 rows <- ceiling(length(drawings) / COLS)
 W <- COLS * (2 * PANEL + GAP) - GAP
@@ -247,7 +253,8 @@ H <- rows * (PANEL + TITLE_H + GAP) - GAP
 
 out <- sprintf(
   paste0(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s %s" ',
+    '<svg xmlns="http://www.w3.org/2000/svg" ',
+    'xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 %s %s" ',
     'width="%s" height="%s">',
     '<style>.t{font:700 17px sans-serif;fill:%s}</style>',
     '<rect width="100%%" height="100%%" fill="#ffffff"/>',
@@ -258,7 +265,7 @@ out <- sprintf(
   fmt(W),
   fmt(H),
   INK,
-  clips,
+  paste0(clips, paste(defs, collapse = "")),
   paste(cells, collapse = "")
 )
 

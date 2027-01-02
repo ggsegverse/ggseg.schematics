@@ -12,3 +12,4 @@ docs
 ^codemeta\.json$
 ^\.lintr$
 ^Rplots\.pdf$
+^man/figures/logo\.svg$
